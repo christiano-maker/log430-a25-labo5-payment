@@ -6,7 +6,6 @@ Auteurs : Gabriel C. Ullmann, Fabio Petrillo, 2025
 
 from models.payment import Payment
 from db import get_sqlalchemy_session
-import requests
 
 def create_payment(order_id: int, user_id: int, total_amount: float):
     """Insert payment with items in MySQL"""
@@ -17,7 +16,6 @@ def create_payment(order_id: int, user_id: int, total_amount: float):
 
     try: 
         new_payment = Payment(order_id=order_id, user_id=user_id, total_amount=total_amount, is_paid=False)
-
         session.add(new_payment)
         session.flush() 
         session.commit()
@@ -45,13 +43,7 @@ def update_status_to_paid(payment_id: int):
         # Update the payment status
         payment.is_paid = True
         session.commit()
-        response_from_payment_service = requests.put('http://api-gateway:8080//store-api/orders',
-         json={
-            "order_id": payment.order_id,
-            "is_paid": True
-        },
-         headers={'Content-Type': 'application/json'}
-         )
+        
         return {
             "payment_id": payment_id,
             "order_id": payment.order_id,
